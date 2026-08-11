@@ -1,0 +1,796 @@
+javascript:(()=>{if(window.ThemeX)return;window.ThemeX=1;
+const KEY="ThemeX_r32bn_settings";
+
+const defaults={
+ bg:"#f7f7f7",
+ surface:"#ffffff",
+ text:"#202124",
+ accent:"#5865f2",
+ font:"Arial",
+ radius:"12px",
+ shadow:"0 4px 18px rgba(0,0,0,.12)",
+ preset:"Default"
+};
+
+let S={...defaults};
+
+try{
+ const saved=JSON.parse(localStorage.getItem(KEY)||"{}");
+ S={...S,...saved};
+}catch{}
+
+const old=document.getElementById("ThemeXStyle");
+if(old)old.remove();
+
+const style=document.createElement("style");
+style.id="ThemeXStyle";
+document.head.appendChild(style);
+
+const themes={
+ Default:{
+  bg:"#f7f7f7",surface:"#ffffff",text:"#202124",
+  accent:"#5865f2",font:"Arial",radius:"12px",
+  shadow:"0 4px 18px rgba(0,0,0,.12)"
+ },
+
+ Dark:{
+  bg:"#101114",surface:"#1b1d23",text:"#f5f5f5",
+  accent:"#7289da",font:"Arial",radius:"12px",
+  shadow:"0 4px 20px rgba(0,0,0,.35)"
+ },
+
+ Christmas:{
+  bg:"#edf7ef",surface:"#ffffff",text:"#17251a",
+  accent:"#d62828",font:"Arial",radius:"14px",
+  shadow:"0 4px 20px rgba(120,0,0,.15)"
+ },
+
+ Halloween:{
+  bg:"#17121b",surface:"#24182b",text:"#ffffff",
+  accent:"#ff7518",font:"Arial",radius:"14px",
+  shadow:"0 4px 22px rgba(255,117,24,.18)"
+ },
+
+ Summer:{
+  bg:"#eafaff",surface:"#ffffff",text:"#17324d",
+  accent:"#00a8e8",font:"Trebuchet MS",radius:"16px",
+  shadow:"0 4px 18px rgba(0,168,232,.16)"
+ },
+
+ Spring:{
+  bg:"#f5fff7",surface:"#ffffff",text:"#24452a",
+  accent:"#59b957",font:"Trebuchet MS",radius:"16px",
+  shadow:"0 4px 18px rgba(89,185,87,.15)"
+ },
+
+ Winter:{
+  bg:"#edf6ff",surface:"#ffffff",text:"#18324b",
+  accent:"#4ba3df",font:"Arial",radius:"14px",
+  shadow:"0 4px 20px rgba(75,163,223,.16)"
+ },
+
+ Neon:{
+  bg:"#08090e",surface:"#11131b",text:"#ffffff",
+  accent:"#00ffc8",font:"Verdana",radius:"10px",
+  shadow:"0 0 18px rgba(0,255,200,.25)"
+ },
+
+ Ocean:{
+  bg:"#eaf7fb",surface:"#ffffff",text:"#123746",
+  accent:"#1597bb",font:"Arial",radius:"14px",
+  shadow:"0 4px 20px rgba(21,151,187,.16)"
+ },
+
+ Candy:{
+  bg:"#fff1f8",surface:"#ffffff",text:"#4b2340",
+  accent:"#e94f9e",font:"Comic Sans MS",radius:"18px",
+  shadow:"0 4px 20px rgba(233,79,158,.15)"
+ }
+};
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(S));
+}
+
+function apply(){
+
+style.textContent=`
+
+/* ===== ThemeX visual layer ===== */
+
+html,body{
+ background:${S.bg}!important;
+ color:${S.text}!important;
+ font-family:${S.font},sans-serif!important;
+}
+
+body{
+ min-height:100vh!important;
+}
+
+/* Common Blooket containers */
+div,section,main,article,aside,header,nav{
+ font-family:${S.font},sans-serif;
+}
+
+/* Text */
+body,
+body p,
+body span,
+body label,
+body h1,
+body h2,
+body h3,
+body h4,
+body h5,
+body h6{
+ color:${S.text};
+}
+
+/* Cards / panels */
+[class*="card"],
+[class*="Card"],
+[class*="panel"],
+[class*="Panel"],
+[class*="container"],
+[class*="Container"],
+[class*="modal"],
+[class*="Modal"]{
+ border-radius:${S.radius}!important;
+}
+
+/* Buttons */
+button{
+ font-family:${S.font},sans-serif!important;
+ border-radius:${S.radius}!important;
+}
+
+/* Links */
+a{
+ font-family:${S.font},sans-serif!important;
+}
+
+/* Inputs */
+input,
+textarea,
+select{
+ font-family:${S.font},sans-serif!important;
+ border-radius:${S.radius}!important;
+}
+
+/* ThemeX helper classes */
+.tx-surface{
+ background:${S.surface}!important;
+ color:${S.text}!important;
+}
+
+.tx-accent{
+ background:${S.accent}!important;
+}
+
+.tx-border{
+ border-color:${S.accent}!important;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar{
+ width:9px;
+}
+
+::-webkit-scrollbar-thumb{
+ background:${S.accent};
+ border-radius:20px;
+}
+
+::-webkit-scrollbar-track{
+ background:${S.bg};
+}
+
+/* Generic Blooket surface detection */
+body > div > div,
+body > div > div > div{
+ --themex-bg:${S.bg};
+ --themex-surface:${S.surface};
+ --themex-text:${S.text};
+ --themex-accent:${S.accent};
+}
+
+`;
+
+ save();
+}
+
+function create(tag,props={},parent){
+ const e=document.createElement(tag);
+ Object.assign(e,props);
+ if(parent)parent.appendChild(e);
+ return e;
+}
+
+const menu=create("div");
+menu.id="ThemeXMenu";
+
+menu.innerHTML=`
+
+<div id="txHeader">
+ <div>
+  <strong>🎨 ThemeX</strong>
+  <small>by r32bn</small>
+ </div>
+
+ <div id="txButtons">
+  <button id="txMin">−</button>
+  <button id="txClose">×</button>
+ </div>
+</div>
+
+<div id="txContent">
+
+<div class="txSection">
+ <div class="txTitle">🎭 Themes</div>
+
+ <div class="txGrid">
+  ${Object.keys(themes).map(x=>
+   `<button class="txTheme" data-theme="${x}">${x}</button>`
+  ).join("")}
+ </div>
+
+ <button class="txRevert" id="revertTheme">
+  ↩ Revert Theme
+ </button>
+</div>
+
+<div class="txSection">
+
+ <div class="txTitle">🎨 Colors</div>
+
+ <label>Background</label>
+ <input id="txBG" type="color">
+
+ <label>Panels</label>
+ <input id="txSurface" type="color">
+
+ <label>Text</label>
+ <input id="txText" type="color">
+
+ <label>Accent</label>
+ <input id="txAccent" type="color">
+
+ <button class="txRevert" id="revertColors">
+  ↩ Revert Colors
+ </button>
+
+</div>
+
+<div class="txSection">
+
+ <div class="txTitle">🔤 Font</div>
+
+ <select id="txFont">
+  <option>Arial</option>
+  <option>Verdana</option>
+  <option>Tahoma</option>
+  <option>Trebuchet MS</option>
+  <option>Georgia</option>
+  <option>Times New Roman</option>
+  <option>Courier New</option>
+  <option>Impact</option>
+  <option>Comic Sans MS</option>
+  <option>Lucida Console</option>
+ </select>
+
+ <button class="txRevert" id="revertFont">
+  ↩ Revert Font
+ </button>
+
+</div>
+
+<div class="txSection">
+
+ <div class="txTitle">✨ Appearance</div>
+
+ <label>Corner Roundness</label>
+
+ <input id="txRadius"
+        type="range"
+        min="0"
+        max="30"
+        value="12">
+
+ <div class="txRangeValue">
+  <span id="txRadiusValue">12</span>px
+ </div>
+
+ <label>
+  <input id="txShadow" type="checkbox">
+  Enhanced shadows
+ </label>
+
+ <button class="txRevert" id="revertAppearance">
+  ↩ Revert Appearance
+ </button>
+
+</div>
+
+<div class="txSection">
+
+ <div class="txTitle">🔄 Reset</div>
+
+ <button id="txReset">
+  Reset Everything
+ </button>
+
+</div>
+
+<div id="txStatus">
+ ThemeX ready
+</div>
+
+</div>
+`;
+
+document.body.appendChild(menu);
+
+const menuStyle=create("style");
+menuStyle.id="ThemeXMenuStyle";
+document.head.appendChild(menuStyle);
+
+function menuCSS(){
+
+menuStyle.textContent=`
+
+#ThemeXMenu{
+ position:fixed!important;
+ z-index:2147483647!important;
+
+ right:18px;
+ top:75px;
+
+ width:340px;
+ max-width:calc(100vw - 30px);
+
+ background:${S.surface}!important;
+ color:${S.text}!important;
+
+ border:2px solid ${S.accent};
+
+ border-radius:16px;
+
+ box-shadow:${S.shadow};
+
+ overflow:hidden;
+
+ font-family:${S.font},Arial,sans-serif!important;
+}
+
+#ThemeXMenu *{
+ box-sizing:border-box;
+ font-family:${S.font},Arial,sans-serif!important;
+}
+
+#txHeader{
+ height:55px;
+
+ display:flex;
+ align-items:center;
+
+ padding:0 12px;
+
+ background:${S.accent}!important;
+ color:white!important;
+
+ cursor:grab;
+ user-select:none;
+}
+
+#txHeader strong{
+ display:block;
+ font-size:17px;
+ color:white!important;
+}
+
+#txHeader small{
+ display:block;
+ font-size:10px;
+ opacity:.8;
+ color:white!important;
+}
+
+#txButtons{
+ margin-left:auto;
+ display:flex;
+ gap:5px;
+}
+
+#txButtons button{
+ width:28px;
+ height:28px;
+
+ padding:0;
+
+ border:0!important;
+ border-radius:7px!important;
+
+ background:rgba(255,255,255,.18)!important;
+ color:white!important;
+
+ font-size:18px;
+ cursor:pointer;
+}
+
+#txContent{
+ max-height:78vh;
+ overflow-y:auto;
+ padding:10px;
+}
+
+.txSection{
+ padding:10px;
+ margin-bottom:10px;
+
+ border:1px solid ${S.accent}55;
+
+ border-radius:12px;
+
+ background:${S.surface}!important;
+}
+
+.txTitle{
+ font-size:14px;
+ font-weight:bold;
+ margin-bottom:8px;
+
+ color:${S.text}!important;
+}
+
+.txGrid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:6px;
+}
+
+.txGrid button,
+#txReset{
+ border:0!important;
+
+ padding:9px;
+
+ border-radius:${S.radius}!important;
+
+ background:${S.accent}!important;
+ color:white!important;
+
+ cursor:pointer;
+
+ font-weight:bold;
+}
+
+.txGrid button:hover,
+#txReset:hover{
+ filter:brightness(1.12);
+}
+
+.txRevert{
+ width:100%;
+
+ margin-top:8px;
+
+ padding:8px;
+
+ border-radius:${S.radius}!important;
+
+ background:${S.surface}!important;
+
+ color:${S.text}!important;
+
+ border:1px solid ${S.accent}!important;
+
+ cursor:pointer;
+}
+
+#txReset{
+ width:100%;
+ background:#d62828!important;
+}
+
+#ThemeXMenu label{
+ display:block;
+
+ margin-top:7px;
+ margin-bottom:3px;
+
+ font-size:12px;
+
+ color:${S.text}!important;
+}
+
+#ThemeXMenu input[type=color]{
+ width:100%;
+ height:34px;
+
+ padding:0;
+
+ border:0;
+
+ background:transparent;
+
+ cursor:pointer;
+}
+
+#txFont{
+ width:100%;
+
+ padding:9px;
+
+ border-radius:${S.radius}!important;
+
+ background:${S.bg}!important;
+ color:${S.text}!important;
+
+ border:1px solid ${S.accent}!important;
+}
+
+#txRadius{
+ width:100%;
+ accent-color:${S.accent};
+}
+
+.txRangeValue{
+ text-align:center;
+ font-size:11px;
+ opacity:.7;
+}
+
+#txShadow{
+ accent-color:${S.accent};
+}
+
+#txStatus{
+ text-align:center;
+
+ font-size:10px;
+
+ padding:4px;
+
+ opacity:.6;
+
+ color:${S.text}!important;
+}
+
+@media(max-width:500px){
+
+ #ThemeXMenu{
+  left:8px;
+  right:8px;
+  top:55px;
+  width:auto;
+ }
+
+ #txContent{
+  max-height:82vh;
+ }
+
+}
+`;
+}
+
+function sync(){
+
+document.getElementById("txBG").value=S.bg;
+document.getElementById("txSurface").value=S.surface;
+document.getElementById("txText").value=S.text;
+document.getElementById("txAccent").value=S.accent;
+document.getElementById("txFont").value=S.font;
+
+let r=parseInt(S.radius)||12;
+
+document.getElementById("txRadius").value=r;
+document.getElementById("txRadiusValue").textContent=r;
+
+document.getElementById("txShadow").checked=
+ S.shadow!=="none";
+
+apply();
+menuCSS();
+}
+
+function status(x){
+
+const el=document.getElementById("txStatus");
+
+el.textContent=x;
+
+clearTimeout(window.txStatusTimer);
+
+window.txStatusTimer=setTimeout(()=>{
+ el.textContent="ThemeX ready";
+},1500);
+
+}
+
+document.querySelectorAll(".txTheme").forEach(btn=>{
+
+btn.onclick=()=>{
+
+const name=btn.dataset.theme;
+
+Object.assign(S,themes[name]);
+
+S.preset=name;
+
+sync();
+
+status(name+" applied");
+
+};
+
+});
+
+document.getElementById("txBG").oninput=e=>{
+ S.bg=e.target.value;
+ S.preset="Custom";
+ sync();
+};
+
+document.getElementById("txSurface").oninput=e=>{
+ S.surface=e.target.value;
+ S.preset="Custom";
+ sync();
+};
+
+document.getElementById("txText").oninput=e=>{
+ S.text=e.target.value;
+ S.preset="Custom";
+ sync();
+};
+
+document.getElementById("txAccent").oninput=e=>{
+ S.accent=e.target.value;
+ S.preset="Custom";
+ sync();
+};
+
+document.getElementById("txFont").onchange=e=>{
+ S.font=e.target.value;
+ sync();
+ status("Font changed");
+};
+
+document.getElementById("txRadius").oninput=e=>{
+
+const n=e.target.value;
+
+S.radius=n+"px";
+
+document.getElementById("txRadiusValue").textContent=n;
+
+sync();
+
+};
+
+document.getElementById("txShadow").onchange=e=>{
+
+S.shadow=e.target.checked
+ ? "0 8px 28px rgba(0,0,0,.25)"
+ : "none";
+
+sync();
+
+};
+
+document.getElementById("revertColors").onclick=()=>{
+
+S.bg=defaults.bg;
+S.surface=defaults.surface;
+S.text=defaults.text;
+S.accent=defaults.accent;
+
+sync();
+
+status("Colors reverted");
+
+};
+
+document.getElementById("revertFont").onclick=()=>{
+
+S.font=defaults.font;
+
+sync();
+
+status("Font reverted");
+
+};
+
+document.getElementById("revertAppearance").onclick=()=>{
+
+S.radius=defaults.radius;
+S.shadow=defaults.shadow;
+
+sync();
+
+status("Appearance reverted");
+
+};
+
+document.getElementById("revertTheme").onclick=()=>{
+
+Object.assign(S,themes.Default);
+
+sync();
+
+status("Theme reverted");
+
+};
+
+document.getElementById("txReset").onclick=()=>{
+
+S={...defaults};
+
+localStorage.removeItem(KEY);
+
+sync();
+
+status("Everything reverted");
+
+};
+
+let minimized=false;
+
+document.getElementById("txMin").onclick=()=>{
+
+minimized=!minimized;
+
+document.getElementById("txContent").style.display=
+ minimized?"none":"block";
+
+document.getElementById("txMin").textContent=
+ minimized?"+":"−";
+
+};
+
+document.getElementById("txClose").onclick=()=>{
+
+menu.remove();
+menuStyle.remove();
+style.remove();
+
+window.ThemeX=0;
+
+};
+
+let drag=false;
+let ox=0;
+let oy=0;
+
+const header=document.getElementById("txHeader");
+
+header.addEventListener("pointerdown",e=>{
+
+drag=true;
+
+const r=menu.getBoundingClientRect();
+
+ox=e.clientX-r.left;
+oy=e.clientY-r.top;
+
+header.setPointerCapture?.(e.pointerId);
+
+});
+
+header.addEventListener("pointermove",e=>{
+
+if(!drag)return;
+
+menu.style.left=(e.clientX-ox)+"px";
+menu.style.top=(e.clientY-oy)+"px";
+menu.style.right="auto";
+
+});
+
+header.addEventListener("pointerup",()=>{
+ drag=false;
+});
+
+sync();
+
+})();
